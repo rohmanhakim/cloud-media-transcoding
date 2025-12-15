@@ -24,3 +24,24 @@ services:
       MEDIA_UPLOADS_BUCKET: ${MEDIA_UPLOADS_BUCKET}
       MEDIA_TRANSCODED_BUCKET: ${MEDIA_TRANSCODED_BUCKET}
     entrypoint: ["/bin/sh", "/init-buckets.sh"]
+  nats:
+    image: nats:2.12.2
+    container_name: nats
+    ports:
+      - "4222:4222"
+      - "6222:6222"
+      - "8222:8222"
+    command: >
+      -js
+      -sd /data
+    volumes:
+      - ./data/nats:/data
+  nats-init:
+    image: natsio/nats-box:0.19.2
+    depends_on:
+      - nats
+    environment:
+      NATS_URL: nats://nats:4222
+    volumes:
+      - ./scripts/nats/nats-init.sh:/nats-init.sh:ro
+    entrypoint: ["/bin/sh", "/nats-init.sh"]
